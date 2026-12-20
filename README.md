@@ -1,7 +1,5 @@
 <img src="assets/hero.svg" width="100%" alt="a0pia · A blue-eyed traveler faces the desert beneath two moons. Sand drifts past moving teeth, light sweeps across the lettering, and a second worm crawls beneath the GitHub stats.">
 
-<p align="center">I build Mac apps for everyday tasks, from translating a word to editing a video.</p>
-
 ## Featured apps
 
 <p align="center">
