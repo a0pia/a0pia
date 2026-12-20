@@ -1,292 +1,11 @@
 #!/usr/bin/env node
-// Generates the animated Star Wars profile card in assets/hero.svg.
-// Usage: GITHUB_TOKEN=... node scripts/generate.mjs
-//
-// GitHub strips <script> from README images but keeps CSS animations, so every
-// moving part below is a CSS @keyframes animation. Fonts are not loaded inside
-// README images either, so headings use a hand-drawn pixel font.
-
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LOGIN = process.env.GITHUB_REPOSITORY_OWNER || 'a0pia';
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
-const DISPLAY_NAME = 'Aopia';
-const TAGLINE = 'Developer · Sith Lord';
-const W = 880;
-const H = 480;
-
-const YELLOW = '#ffe81f';
-const BLUE = '#4bd5ee';
-const MUTED = '#8b98a9';
-const DIM = '#55627a';
-
-// ---------------------------------------------------------------- pixel font (5x7)
-
-const FONT = {
-  A: ['.###.', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
-  B: ['####.', '#...#', '#...#', '####.', '#...#', '#...#', '####.'],
-  C: ['.###.', '#...#', '#....', '#....', '#....', '#...#', '.###.'],
-  D: ['####.', '#...#', '#...#', '#...#', '#...#', '#...#', '####.'],
-  E: ['#####', '#....', '#....', '####.', '#....', '#....', '#####'],
-  F: ['#####', '#....', '#....', '####.', '#....', '#....', '#....'],
-  G: ['.###.', '#...#', '#....', '#.###', '#...#', '#...#', '.####'],
-  H: ['#...#', '#...#', '#...#', '#####', '#...#', '#...#', '#...#'],
-  I: ['###', '.#.', '.#.', '.#.', '.#.', '.#.', '###'],
-  J: ['..###', '...#.', '...#.', '...#.', '...#.', '#..#.', '.##..'],
-  K: ['#...#', '#..#.', '#.#..', '##...', '#.#..', '#..#.', '#...#'],
-  L: ['#....', '#....', '#....', '#....', '#....', '#....', '#####'],
-  M: ['#...#', '##.##', '#.#.#', '#.#.#', '#...#', '#...#', '#...#'],
-  N: ['#...#', '#...#', '##..#', '#.#.#', '#..##', '#...#', '#...#'],
-  O: ['.###.', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
-  P: ['####.', '#...#', '#...#', '####.', '#....', '#....', '#....'],
-  Q: ['.###.', '#...#', '#...#', '#...#', '#.#.#', '#..#.', '.##.#'],
-  R: ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'],
-  S: ['.####', '#....', '#....', '.###.', '....#', '....#', '####.'],
-  T: ['#####', '..#..', '..#..', '..#..', '..#..', '..#..', '..#..'],
-  U: ['#...#', '#...#', '#...#', '#...#', '#...#', '#...#', '.###.'],
-  V: ['#...#', '#...#', '#...#', '#...#', '#...#', '.#.#.', '..#..'],
-  W: ['#...#', '#...#', '#...#', '#.#.#', '#.#.#', '#.#.#', '.#.#.'],
-  X: ['#...#', '#...#', '.#.#.', '..#..', '.#.#.', '#...#', '#...#'],
-  Y: ['#...#', '#...#', '.#.#.', '..#..', '..#..', '..#..', '..#..'],
-  Z: ['#####', '....#', '...#.', '..#..', '.#...', '#....', '#####'],
-  0: ['.###.', '#...#', '#..##', '#.#.#', '##..#', '#...#', '.###.'],
-  1: ['.#.', '##.', '.#.', '.#.', '.#.', '.#.', '###'],
-  2: ['.###.', '#...#', '....#', '...#.', '..#..', '.#...', '#####'],
-  3: ['####.', '....#', '....#', '.###.', '....#', '....#', '####.'],
-  4: ['...#.', '..##.', '.#.#.', '#..#.', '#####', '...#.', '...#.'],
-  5: ['#####', '#....', '####.', '....#', '....#', '#...#', '.###.'],
-  6: ['..##.', '.#...', '#....', '####.', '#...#', '#...#', '.###.'],
-  7: ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'],
-  8: ['.###.', '#...#', '#...#', '.###.', '#...#', '#...#', '.###.'],
-  9: ['.###.', '#...#', '#...#', '.####', '....#', '...#.', '.##..'],
-  ' ': ['...', '...', '...', '...', '...', '...', '...'],
-  '.': ['.', '.', '.', '.', '.', '.', '#'],
-  ',': ['..', '..', '..', '..', '..', '.#', '#.'],
-  '·': ['.', '.', '.', '#', '.', '.', '.'],
-  '-': ['...', '...', '...', '###', '...', '...', '...'],
-  '!': ['#', '#', '#', '#', '#', '.', '#'],
-  "'": ['#', '#', '.', '.', '.', '.', '.'],
-  '@': ['.###.', '#...#', '#.###', '#.#.#', '#.##.', '#....', '.####'],
-  '?': ['.###.', '#...#', '....#', '...#.', '..#..', '.....', '..#..'],
-};
-
-const ASCII = { Ç: 'C', Ğ: 'G', İ: 'I', I: 'I', Ö: 'O', Ş: 'S', Ü: 'U', Â: 'A', Î: 'I', Û: 'U' };
-
-function glyphsOf(str) {
-  return [...String(str).toLocaleUpperCase('en')].map((ch) => FONT[ASCII[ch] ?? ch] ?? FONT['?']);
-}
-
-function textWidth(str, px) {
-  const glyphs = glyphsOf(str);
-  return (glyphs.reduce((sum, g) => sum + g[0].length + 1, 0) - 1) * px;
-}
-
-// Merges horizontal runs of the same colour into one <rect> each.
-function pixels(rows, x, y, px, palette) {
-  let out = '';
-  rows.forEach((row, j) => {
-    for (let i = 0; i < row.length; ) {
-      const ch = row[i];
-      let k = i;
-      while (k < row.length && row[k] === ch) k++;
-      if (palette[ch]) {
-        out += `<rect x="${x + i * px}" y="${y + j * px}" width="${(k - i) * px}" height="${px}" fill="${palette[ch]}"/>`;
-      }
-      i = k;
-    }
-  });
-  return out;
-}
-
-function text(str, x, y, px, fill) {
-  let pen = x;
-  let out = '';
-  for (const g of glyphsOf(str)) {
-    out += pixels(g, pen, y, px, { '#': fill });
-    pen += (g[0].length + 1) * px;
-  }
-  return out;
-}
-
-// ---------------------------------------------------------------- sprites
-
-const SPRITES = {
-  // Hooded emperor, robes lit blue from the right by his own lightning.
-  emperorIdle: [
-    '....LKKKKKK.....',
-    '...LKKKKKKKK....',
-    '..LKKKKKKKKKK...',
-    '..LKKKKDDDDKKR..',
-    '..LKKKDFFFFDKR..',
-    '..LKKDFYFFYFKR..',
-    '..LKKDFFWFFFKR..',
-    '..LKKDFWFFWFKR..',
-    '..LKKKDFFFFDKR..',
-    '..LKKKKDFFDKKR..',
-    '..LKKKKKKKKKKR..',
-    '.LKKKKKKKKKKKKR.',
-    '.LKKKKKKKKKKKKR.',
-    '.LKKKKKKKKKKKKR.',
-    '.LKKKKKKKPPKKKR.',
-    '.LKKKKKKKKKKKKR.',
-    'LKKKKKKKKKKKKKKR',
-    'LKKKKKKKKKKKKKKR',
-    'LKKKKKKKKKKKKKKR',
-    'LKKKKKKKKKKKKKKR',
-    'LKKKKKKKKKKKKKKR',
-    'LKKKKKKKKKKKKKKR',
-    'LKKKKKKKKKKKKKKR',
-    '.KKKKKKKKKKKKKK.',
-  ],
-  // Same pose with both arms thrust forward; the hands are at column 21, row 13.
-  emperorCast: [
-    '.LKKKKKKKKKKKKKKKKR....',
-    '.LKKKKKKKKKKKKKKKKKKPP.',
-    '.LKKKKKKKKKKKKKKKKKKPPP',
-    '.LKKKKKKKKKKKKKKKKR.P..',
-    '.LKKKKKKKKKKKKR........',
-  ],
-  // Alien facing left, split at the neck so the saber can cut it in two.
-  alienHead: [
-    '..A......A..',
-    '...A....A...',
-    '...GGGGGG...',
-    '..GGGGGGGG..',
-    '.GGWWGGWWGG.',
-    '.GPWGGPWGGG.',
-    '.GGGGGGGGGG.',
-    '..GGDDDDGG..',
-    '...GGGGGG...',
-  ],
-  alienBody: ['..GGGGGGGG..', '.G.GGGGGG.G.', '...GGGGGG...'],
-  ash: ['..#...#.....', '#....#...#..', '...#....#..#', '.#...#.#....', '....#.....#.', '#..#...#..#.'],
-  legsA: ['...G....G...', '..GG....GG..'],
-  legsB: ['....G..G....', '....GG.GG...'],
-  hilt: [
-    '..KK..............',
-    'GGGGSSGGSSGGGGGGKK',
-    'GGGGSSGGSSGGGGGGKK',
-    'GGGGSSGGSSGGGGGGKK',
-    '..KK..............',
-  ],
-  spark: ['...W...', '.W.W.W.', '..WWW..', 'WWWYWWW', '..WWW..', '.W.W.W.', '...W...'],
-  star: ['...#...', '...#...', '#######', '.#####.', '..###..', '.##.##.', '.#...#.'],
-  commit: ['.......', '..###..', '.#...#.', '##...##', '.#...#.', '..###..', '.......'],
-  repo: ['######.', '#....#.', '#.##.#.', '#....#.', '#.##.#.', '#....#.', '######.'],
-  code: ['.......', '..#.#..', '.#...#.', '#.....#', '.#...#.', '..#.#..', '.......'],
-};
-
-// The casting pose only differs in the arm rows, so build it from the idle frame.
-SPRITES.emperorCast = SPRITES.emperorIdle.map((row, j) => (SPRITES.emperorCast[j - 11] ?? row).padEnd(23, '.'));
-
-const EMPEROR = { K: '#17181e', L: '#3c4050', R: '#2c3b5e', D: '#07070a', F: '#cbb7a2', W: '#8f7c69', Y: '#ffcf3a', P: '#cbb7a2' };
-const XRAY = { G: '#dff0ff', A: '#dff0ff', W: '#26304a', P: '#26304a', D: '#26304a' };
-const ALIENS = [
-  { G: '#5bd75b', A: '#3fa83f', W: '#ffffff', P: '#111111', D: '#1e5a1e' },
-  { G: '#b07cff', A: '#7d4fd1', W: '#ffffff', P: '#111111', D: '#4a2a80' },
-];
-
-function deathStar(cx, cy, r, px) {
-  const shades = ['#2d3239', '#454c55', '#5f6771', '#7f8893', '#a3abb5'];
-  let out = '';
-  for (let j = -r; j <= r; j++) {
-    for (let i = -r; i <= r; i++) {
-      const d2 = i * i + j * j;
-      if (d2 > r * r) continue;
-      // Lit from the upper left.
-      const light = (-i - j) / (r * 1.6) + 0.45 - d2 / (r * r * 4);
-      let shade = shades[Math.max(0, Math.min(4, Math.round(light * 4)))];
-      if (j === 1) shade = '#22262c';
-      const di = i + r * 0.38;
-      const dj = j + r * 0.4;
-      const dish = di * di + dj * dj;
-      if (dish <= (r * 0.27) ** 2) shade = dish <= 1 ? '#22262c' : '#3d434b';
-      out += `<rect x="${cx + i * px}" y="${cy + j * px}" width="${px}" height="${px}" fill="${shade}"/>`;
-    }
-  }
-  return out;
-}
-
-// A small Earth-like planet, lit from the upper left.
-function planet(cx, cy, r, px) {
-  let out = '';
-  for (let j = -r; j <= r; j++) {
-    for (let i = -r; i <= r; i++) {
-      const d2 = i * i + j * j;
-      if (d2 > r * r) continue;
-      const land = Math.sin(i * 0.8 + 1.3) + Math.cos(j * 0.9 - i * 0.4) > 0.75;
-      const cloud = Math.sin(i * 0.35 + j * 1.7) > 0.88;
-      const lit = (-i - j) / (r * 1.6) + 0.5 - d2 / (r * r * 3) > 0.15;
-      const fill = cloud ? (lit ? '#e8eef5' : '#9aa7b8') : land ? (lit ? '#5aa651' : '#2f5e2c') : lit ? '#3f86cf' : '#1f4a7d';
-      out += `<rect x="${cx + i * px - px / 2}" y="${cy + j * px - px / 2}" width="${px}" height="${px}" fill="${fill}"/>`;
-    }
-  }
-  return out;
-}
-
-// Jagged lightning from (x1, y1) to (x2, y2), with one short fork.
-function lightning(rand, x1, y1, x2, y2, steps, amp) {
-  const at = (t, jitter) => [
-    x1 + (x2 - x1) * t + (rand() - 0.5) * jitter * 0.4,
-    y1 + (y2 - y1) * t + (rand() - 0.5) * jitter,
-  ];
-  const pts = [[x1, y1]];
-  for (let i = 1; i < steps; i++) pts.push(at(i / steps, amp));
-  pts.push([x2, y2]);
-  const [fx, fy] = pts[Math.ceil(steps / 2)];
-  const fork = [[fx, fy], [fx + amp * 0.6, fy + (rand() - 0.5) * amp * 1.4], [fx + amp * 1.1, fy + (rand() - 0.5) * amp * 2]];
-  const line = (p, w) => `<polyline stroke-width="${w}" points="${p.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')}"/>`;
-  return line(pts, 2) + line(fork, 1);
-}
-
-// Volcanic ground with glowing lava cracks.
-function ground(rand, y, px) {
-  const rows = [];
-  for (let j = 0; j < Math.ceil((H - y) / px); j++) {
-    let row = '';
-    for (let i = 0; i < Math.ceil(W / px); i++) {
-      const r = rand();
-      row += j === 0 ? (r < 0.1 ? '.' : r < 0.5 ? 'T' : 'R') : r < 0.03 ? 'L' : r < 0.07 ? 'O' : r < 0.35 ? 'D' : 'R';
-    }
-    rows.push(row);
-  }
-  return `${pixels(rows, 0, y, px, { T: '#4a2f2c', R: '#2c1c1d', D: '#1e1415', O: '#8f3516' })}
-<g class="hum">${pixels(rows, 0, y, px, { L: '#ff7a1a' })}</g>`;
-}
-
-// ---------------------------------------------------------------- starfield
-
-function rng(seed) {
-  return () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function starLayer(rand, count, size, minOpacity, twinkle) {
-  let out = '';
-  for (let n = 0; n < count; n++) {
-    const x = Math.floor(rand() * W);
-    const y = Math.floor(rand() * H);
-    const o = (minOpacity + rand() * (1 - minOpacity)).toFixed(2);
-    const anim = twinkle
-      ? ` class="tw" style="animation-duration:${(1.5 + rand() * 3).toFixed(1)}s;animation-delay:-${(rand() * 3).toFixed(1)}s"`
-      : '';
-    // Drawn twice, one card-width apart, so the scroll loops seamlessly.
-    for (const dx of [0, W]) {
-      out += `<rect x="${x + dx}" y="${y}" width="${size}" height="${size}" fill="#fff" opacity="${o}"${anim}/>`;
-    }
-  }
-  return out;
-}
-
-// ---------------------------------------------------------------- data
-
 async function gql(query) {
   const res = await fetch('https://api.github.com/graphql', {
     method: 'POST',
@@ -324,11 +43,11 @@ async function fetchStats() {
   const years = [];
   for (let y = since; y <= now; y++) {
     years.push(`y${y}: contributionsCollection(from: "${y}-01-01T00:00:00Z"${y < now ? `, to: "${y}-12-31T23:59:59Z"` : ''}) {
-      totalCommitContributions restrictedContributionsCount }`);
+      totalCommitContributions }`);
   }
   const contrib = (await gql(`{ user(login: "${LOGIN}") { ${years.join('\n')} } }`)).user;
   const commits = Object.values(contrib).reduce(
-    (sum, c) => sum + c.totalCommitContributions + c.restrictedContributionsCount,
+    (sum, c) => sum + c.totalCommitContributions,
     0,
   );
 
@@ -341,191 +60,123 @@ async function fetchStats() {
   };
 }
 
-// ---------------------------------------------------------------- card
-
+const art = await readFile(join(ROOT, 'assets','desert.png'),'base64');
 function card(stats) {
-  const rand = rng(1977);
-  const fmt = (n) => n.toLocaleString('en-US');
+  let seed = 344;
+  const rnd = () => (seed=seed*16807%2147483647)/2147483647;
 
-  // One 16s timeline. Aliens walk in on an 8s loop each (the second half a cycle
-  // behind, .a2), so one arrives every 4s and the emperor zaps it on arrival.
-  // At 14s he turns his lightning on the planet instead.
-  const T = 16;
-  const pct = (sec) => +((sec / T) * 100).toFixed(3);
-  const zapAt = [0, 4, 8, 12];
-  const planetAt = 14;
-  // steps(1) keyframes that switch opacity on during each [start, end) window.
-  const windows = (spans, on = 1, off = 0) =>
-    `0%{opacity:${off}}${spans.map(([a, b]) => `${pct(a)}%{opacity:${on}}${pct(b)}%{opacity:${off}}`).join('')}100%{opacity:${off}}`;
-  const alienSpans = zapAt.map((t) => [t, t + 0.6]);
-  const castSpans = [...alienSpans, [planetAt, planetAt + 0.75]];
-
-  const groundY = 444;
-  const ex = 56;
-  const ey = groundY - SPRITES.emperorIdle.length * 4;
-  const [hx, hy] = [ex + 86, ey + 54];
-  const stopX = 250;
-  const alien = (n) => {
-    const pal = ALIENS[n];
-    const a2 = n ? ' a2' : '';
-    const legs = (p) =>
-      `<g class="legs">${pixels(SPRITES.legsA, 0, 36, 3, p)}</g><g class="legs alt">${pixels(SPRITES.legsB, 0, 36, 3, p)}</g>`;
-    return `<g transform="translate(0 ${groundY - 42})"><g class="walk${a2}">
-<g>${pixels(SPRITES.alienHead, 0, 0, 3, pal)}${pixels(SPRITES.alienBody, 0, 27, 3, pal)}${legs(pal)}</g>
-<g class="xray${a2}">${pixels(SPRITES.alienHead, 0, 0, 3, XRAY)}${pixels(SPRITES.alienBody, 0, 27, 3, XRAY)}${legs(XRAY)}</g>
-</g></g>
-<g transform="translate(${stopX} ${groundY - 30})"><g class="ash${a2}">${pixels(SPRITES.ash, 0, 0, 3, { '#': '#6b6f78' })}</g></g>`;
-  };
-  const zapGroup = (cls, makeBolts) =>
-    `<g class="${cls}" fill="none" stroke="#e4f2ff" stroke-linecap="round" stroke-linejoin="round" filter="url(#zap)">${[0, 1, 2]
-      .map((v) => `<g class="flick v${v}">${makeBolts()}</g>`)
-      .join('')}</g>`;
-  const alienBolts = () =>
-    [0, 1, 2]
-      .map(() => lightning(rand, hx, hy, stopX + 6 + rand() * 24, groundY - 36 + rand() * 28, 6, 18))
-      .join('');
-
-  const [pcx, pcy, pr, ppx] = [700, 346, 9, 4];
-  const planetBolts = () =>
-    [0, 1].map(() => lightning(rand, hx, hy, pcx - pr * ppx + rand() * 10, pcy - 14 + rand() * 28, 14, 34)).join('');
-  const debris = Array.from({ length: 18 }, (_, k) => {
-    const a = (k / 18) * Math.PI * 2 + rand() * 0.3;
-    const d = 70 + rand() * 90;
-    const size = 4 + Math.floor(rand() * 5);
-    const fill = ['#3f86cf', '#5aa651', '#e8eef5', '#ff9a3c', '#ffd27a'][k % 5];
-    return {
-      css: `.d${k}{animation:d${k} ${T}s ease-out infinite}@keyframes d${k}{0%,${pct(planetAt + 0.6) - 0.01}%{opacity:0;transform:none}${pct(planetAt + 0.6)}%{opacity:1;transform:none}${pct(planetAt + 1.4)}%{opacity:1}${pct(planetAt + 1.9)}%,100%{opacity:0;transform:translate(${(Math.cos(a) * d).toFixed(1)}px,${(Math.sin(a) * d * 0.7).toFixed(1)}px) rotate(${Math.floor(rand() * 360)}deg)}}`,
-      svg: `<rect class="debris d${k}" x="${pcx - size / 2}" y="${pcy - size / 2}" width="${size}" height="${size}" fill="${fill}"/>`,
-    };
+  const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  const q=n=>Math.round(n*10)/10;
+  const dust=repeat(9,i=>{
+    const size=1+i%3;
+    return `<g class="wind" style="animation-duration:${18-size*4}s;animation-delay:-${q(i*2.63)}s">${repeat(108,()=>{
+      const x=q(rnd()*2670-50),y=q(580-rnd()**1.6*500);
+      return `<ellipse cx="${x}" cy="${y}" rx="${q(size*(.5+rnd()**4*2.3))}" ry="${q(.5+size*rnd()*.52)}" opacity="${q(.2+.75*rnd())}"/>`;
+    })}</g>`;
   });
 
-  const stat = (i, icon, label, value) => {
-    const x = 48 + i * 200;
-    return `<g class="rise" style="animation-delay:${(2.1 + i * 0.15).toFixed(2)}s">
-${pixels(SPRITES[icon], x, 236, 2, { '#': YELLOW })}
-${text(label, x + 22, 236, 2, MUTED)}
-${text(fmt(value), x, 262, 5, '#f0f3f6')}
-</g>`;
-  };
+  // Two rippling rows converge together. Vary root, curvature and phase along the jaw.
+  const row=(count,outer)=>repeat(count,i=>{
+    const a=i*Math.PI*2/count;
+    const root=q(166+Math.sin(a*4)*6+Math.sin(7*a)*3+rnd()*6);
+    const len=outer?q(42+33*rnd()):q(80+rnd()*43+6*Math.sin(a*7));
+    const bend=q((rnd()-.5)*14);
+    const width=q(outer?1.2+rnd()*2:2.1+rnd()*1.7);
+    const delay=(1+.34*Math.cos(3*a)+.17*Math.sin(5*a)+rnd()*.09).toFixed(2);
+    return `<g transform="rotate(${q(a*180/Math.PI)}) translate(${root} 0)"><path class="${outer?'barb':'tooth'}" style="animation-delay:-${delay}s" fill="${rnd()<.25?'#998975':'#b9a88f'}" d="M0 -${width} Q-28 -1 -${len} ${bend} Q-42 2 0 ${width}Z"/></g>`;
+  });
+  const teeth=row(232,false), barbs=row(170,true);
+  // Short engraved folds flex in the black space around the teeth.
+  const folds=repeat(23,i=>{
+    const radius=q(239+rnd()*7);
+    return `<g transform="rotate(${q(i*360/23)})"><path class="fold" style="animation-delay:-${q(.6+.31*Math.sin(i*.8))}s" d="M${radius} -30Q${radius+9} -3 ${radius-3} 26Q${radius+4} 4 ${radius} -30Z"/></g>`;
+  });
 
-  const sabers = 208;
-  const bladeLen = W / 2 - 84;
+  // Adjacent segments follow the head along the same winding track.
+  const body=repeat(63,k=>{
+    const i=62-k, x=-i*10;
+    const radius=q(8+24*(1-(i/63)**2.6)+2*Math.sin(i*.31));
+    return `<g transform="translate(${x} 0)"><g class="segment" style="animation-delay:${(-4.5+i/15).toFixed(3)}s"><g transform="scale(1 ${radius/32})">
+    <path fill="#060504" stroke="#b5a58e" stroke-width="2.8" d="M9 -29Q-24 -40 -21 1T9 30Q-2 0 9 -29Z"/>
+    <path fill="#b5a58e" d="M6 -28Q-15 -35 -18 -10Q-10 -23 5 -19L-11 -16 6 -13ZM-17 9Q-12 31 6 29L4 24 -6 19 4 20Z"/>
+    <path stroke="#ae9c82" fill="none" d="M-11 -15Q-20 1 -10 16M-6 -8L-9 6"/>
+    </g>${i===0?`<path fill="#0a0805" stroke="#c3b39b" stroke-width="3" d="M-8 -28Q19 -42 37 -34C61 -19 61 21 37 34Q15 38 -8 28Q-23 2 -8 -28Z"/>
+    <path fill="#b5a58e" d="M-7 -25Q6 -35 31 -32L21 -21 0 -18 15 -23ZM-7 24Q9 34 31 32L20 25 6 20 14 26Z"/>
+    <ellipse cx="34" rx="19" ry="34" stroke="#d0bea0" stroke-width="4" fill="#000"/>
+    <g transform="translate(34 0) scale(.53 1)" fill="#d6c4a3">${repeat(38,j=>`<path transform="rotate(${q(j*360/38)})" d="M-2 -31L0 -${q(9+10*rnd())} 3 -31Z"/>`)}</g>`:''}</g></g>`;
+  });
+  const wake=repeat(85,i=>`<circle cx="-${q(rnd()*755)}" cy="${q(11+40*rnd())}" r="${q(.6+2*rnd())}" opacity="${q(.2+.55*rnd())}"/>`);
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 2022 1190" width="2022" height="1190">
+<title>a0pia · ${stats.commits} commits · ${stats.repos} repos · ${stats.stars} stars · ${stats.languages} languages</title>
 <style>
-.tw{animation:twinkle 3s ease-in-out infinite}
-.fade{animation:fade 1.8s ease-out .2s both}
-.rise{animation:rise .8s ease-out both}
-.far{animation:scroll 180s linear infinite}
-.mid{animation:scroll 90s linear infinite}
-.near{animation:scroll 40s linear infinite}
-.float{animation:float 8s ease-in-out infinite}
-.blade{transform-box:fill-box;animation:ignite .45s ease-out 1.5s both}
-.blade.l{transform-origin:left}.blade.r{transform-origin:right}
-.hum{animation:hum .15s linear 2s infinite alternate}
-.spark{transform-box:fill-box;transform-origin:center;animation:spark .9s steps(1) 1.95s infinite both}
-.legs{animation:blink .3s steps(1) infinite}.legs.alt{animation-delay:-.15s}
-.walk{animation:walk 8s linear infinite,gone 8s steps(1) infinite}
-.xray{animation:xray 8s steps(1) infinite}
-.ash{animation:ash 8s ease-out infinite}
-.a2{animation-delay:-4s}
-.flick{animation:flick .21s steps(1) infinite}.v1{animation-delay:-.07s}.v2{animation-delay:-.14s}
-.cast{animation:cast ${T}s steps(1) infinite}
-.idle{animation:idle ${T}s steps(1) infinite}
-.zapA{animation:zapA ${T}s steps(1) infinite}
-.zapP{animation:zapP ${T}s steps(1) infinite}
-.planet{transform-box:fill-box;transform-origin:center;animation:planet ${T}s ease-in-out infinite}
-.pflash{animation:pflash ${T}s linear infinite}
-.shock{transform-box:fill-box;transform-origin:center;animation:shock ${T}s ease-out infinite}
-.power{animation:power ${T}s steps(1) infinite}
-.debris{transform-box:fill-box;transform-origin:center}
-${debris.map((d) => d.css).join('\n')}
-@keyframes twinkle{0%,100%{opacity:1}50%{opacity:.15}}
-@keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes scroll{to{transform:translateX(-${W}px)}}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-@keyframes ignite{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-@keyframes hum{from{opacity:.7}to{opacity:1}}
-@keyframes spark{0%{opacity:1;transform:scale(1)}15%{opacity:0}35%{opacity:.9;transform:scale(.6) rotate(45deg)}50%{opacity:0}70%{opacity:1;transform:scale(1.2)}85%{opacity:0}}
-@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
-@keyframes walk{0%{transform:translateX(${W + 20}px)}50%,100%{transform:translateX(${stopX}px)}}
-@keyframes gone{0%{opacity:1}57.5%,100%{opacity:0}}
-@keyframes xray{0%{opacity:0}50%{opacity:1}51%{opacity:0}52%{opacity:1}53%{opacity:0}54%{opacity:1}55%{opacity:0}56%{opacity:1}57.5%,100%{opacity:0}}
-@keyframes ash{0%,57.4%{opacity:0;transform:none}57.5%{opacity:1;transform:none}72%,100%{opacity:0;transform:translate(8px,-26px)}}
-@keyframes flick{0%{opacity:1}33.3%,100%{opacity:0}}
-@keyframes cast{${windows(castSpans)}}
-@keyframes idle{${windows(castSpans, 0, 1)}}
-@keyframes zapA{${windows(alienSpans)}}
-@keyframes zapP{${windows([[planetAt, planetAt + 0.6]])}}
-@keyframes planet{0%{opacity:0;transform:scale(.3)}${pct(1.2)}%{opacity:1;transform:scale(1)}${pct(planetAt + 0.58)}%{opacity:1;transform:scale(1)}${pct(planetAt + 0.6)}%,100%{opacity:0;transform:scale(1.2)}}
-@keyframes pflash{0%,${pct(planetAt + 0.2)}%{opacity:0}${pct(planetAt + 0.6)}%{opacity:.95}${pct(planetAt + 1.2)}%,100%{opacity:0}}
-@keyframes shock{0%,${pct(planetAt + 0.59)}%{opacity:0;transform:scale(.2)}${pct(planetAt + 0.6)}%{opacity:1;transform:scale(.3)}${pct(planetAt + 1.8)}%,100%{opacity:0;transform:scale(3.4)}}
-@keyframes power{${windows([[planetAt, planetAt + 1.6]])}}
-</style>
-<defs>
-<clipPath id="card"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="12"/></clipPath>
-<radialGradient id="nebulaA" cx="0.82" cy="0.78" r="0.55"><stop offset="0" stop-color="#1d3a7a" stop-opacity=".45"/><stop offset="1" stop-color="#1d3a7a" stop-opacity="0"/></radialGradient>
-<radialGradient id="nebulaB" cx="0.12" cy="0.1" r="0.45"><stop offset="0" stop-color="#4a1f5e" stop-opacity=".35"/><stop offset="1" stop-color="#4a1f5e" stop-opacity="0"/></radialGradient>
-<filter id="glow" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<filter id="zap" filterUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><feGaussianBlur stdDeviation="3" result="b"/><feColorMatrix in="b" type="matrix" values="0 0 0 0 .37 0 0 0 0 .66 0 0 0 0 1 0 0 0 2.5 0" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-<filter id="saber" x="-10%" y="-300%" width="120%" height="700%"><feGaussianBlur stdDeviation="5"/></filter>
-</defs>
-<g clip-path="url(#card)">
-<rect width="${W}" height="${H}" fill="#04060b"/>
-<rect width="${W}" height="${H}" fill="url(#nebulaA)"/>
-<rect width="${W}" height="${H}" fill="url(#nebulaB)"/>
-<g class="far">${starLayer(rand, 90, 1, 0.25, false)}</g>
-<g class="mid">${starLayer(rand, 40, 2, 0.3, false)}</g>
-<g class="near">${starLayer(rand, 14, 2, 0.6, true)}</g>
+.crawler{transform:translateX(-120px)}
+.flash{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+.wind{animation:drift 10s linear infinite}
+@keyframes drift{0%{opacity:0}25%,75%{opacity:.85}100%{transform:translate(-600px,-55px);opacity:0}}
 
-<g class="float">${deathStar(770, 92, 15, 3)}</g>
-
-<text class="fade" x="48" y="46" fill="${BLUE}" font-family="'Franklin Gothic Medium','Franklin Gothic','Helvetica Neue',Helvetica,Arial,sans-serif" font-size="18" letter-spacing=".3">A long time ago in a galaxy far, far away....</text>
-
-<g class="rise" style="animation-delay:.9s">
-${text(DISPLAY_NAME, 51, 69, 9, '#8a6d00')}
-${text(DISPLAY_NAME, 48, 66, 9, YELLOW)}
-</g>
-<g class="rise" style="animation-delay:1.2s">
-${text(TAGLINE, 48, 146, 2, MUTED)}
-${text(`@${LOGIN} · turned to the dark side in ${stats.since}`, 48, 168, 2, DIM)}
-</g>
-
-<g transform="translate(48 ${sabers - 5})">${pixels(SPRITES.hilt, 0, 0, 2, { G: '#9aa3ad', S: '#5c6573', K: '#2b3138' })}</g>
-<g transform="translate(${W - 48} ${sabers - 5}) scale(-1 1)">${pixels(SPRITES.hilt, 0, 0, 2, { G: '#3d444d', S: '#9aa3ad', K: '#1f242a' })}</g>
-<g class="blade l"><rect class="hum" x="84" y="${sabers - 5}" width="${bladeLen}" height="10" rx="5" fill="#2f8bff" filter="url(#saber)"/><rect x="84" y="${sabers - 2}" width="${bladeLen}" height="4" rx="2" fill="#e6f3ff"/></g>
-<g class="blade r"><rect class="hum" x="${W / 2}" y="${sabers - 5}" width="${bladeLen}" height="10" rx="5" fill="#ff2a2a" filter="url(#saber)"/><rect x="${W / 2}" y="${sabers - 2}" width="${bladeLen}" height="4" rx="2" fill="#ffe9e9"/></g>
-<g class="spark">${pixels(SPRITES.spark, W / 2 - 10.5, sabers - 10.5, 3, { W: '#ffffff', Y: YELLOW })}</g>
-
-${stat(0, 'commit', 'commits', stats.commits)}
-${stat(1, 'repo', 'repos', stats.repos)}
-${stat(2, 'star', 'stars', stats.stars)}
-${stat(3, 'code', 'languages', stats.languages)}
-
-<g class="planet">${planet(pcx, pcy, pr, ppx)}</g>
-<circle class="pflash" cx="${pcx}" cy="${pcy}" r="${pr * ppx + 4}" fill="#f2f8ff" filter="url(#zap)"/>
-<ellipse class="shock" cx="${pcx}" cy="${pcy}" rx="${pr * ppx}" ry="${pr * ppx * 0.28}" fill="none" stroke="#bfe3ff" stroke-width="3" filter="url(#zap)"/>
-${debris.map((d) => d.svg).join('')}
-
-${ground(rand, groundY, 4)}
-<g class="cast"><ellipse cx="${hx}" cy="${groundY}" rx="90" ry="7" fill="#5ea8ff" opacity=".35" filter="url(#saber)"/></g>
-${alien(0)}
-${alien(1)}
-<g class="idle">${pixels(SPRITES.emperorIdle, ex, ey, 4, EMPEROR)}</g>
-<g class="cast">${pixels(SPRITES.emperorCast, ex, ey, 4, EMPEROR)}</g>
-${zapGroup('zapA', alienBolts)}
-${zapGroup('zapP', planetBolts)}
-<g class="power">${text('unlimited power!', 48, ey - 26, 2, '#bfe3ff')}</g>
-
-<g class="fade" style="animation-delay:2.8s">${text('come to the dark side', W - 48 - textWidth('come to the dark side', 2), H - 22, 2, '#8a3a22')}</g>
-</g>
-<rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="12" fill="none" stroke="#1f2733"/>
-</svg>
-`;
+.tooth{animation:bite 5s ease-in-out infinite}
+@keyframes bite{
+  0%,100%{transform:rotate(-9deg) scaleX(.44)}
+  24%{transform:rotate(-3deg) scaleX(.73)}
+  43%{transform:rotate(6deg) scaleX(1.19)}
+  53%{transform:rotate(8deg) scaleX(1.05)}
+  61%{transform:rotate(5deg) scaleX(1.15)}
+  84%{transform:rotate(-6deg) scaleX(.49)}
 }
+.barb{transform:rotate(180deg);animation:flare 5s ease-in-out infinite}
+@keyframes flare{
+  0%,100%{transform:rotate(174deg) scaleX(1.1)}
+  46%{transform:rotate(190deg) scaleX(.32)}
+  80%{transform:rotate(179deg) scaleX(.95)}
+}
+.fold{animation:flex 5s ease-in-out infinite}
+@keyframes flex{0%,100%{transform:translateX(0);opacity:.2}42%{transform:translateX(-19px);opacity:.9}75%{transform:translateX(-4px);opacity:.5}}
+.jaw{animation:clench 5s ease-in-out infinite}
+@keyframes clench{0%,100%{transform:rotate(-3deg) scale(1.03,1.02)}25%{transform:rotate(5deg) scale(.96,.93)}42%{transform:rotate(3deg) scale(.92,.95)}75%{transform:rotate(-4deg) scale(1,1.03)}}
 
+.flash{opacity:1;animation:shine 7s ease-in-out infinite}
+@keyframes shine{0%,14%{transform:translateX(-200px)}56%,100%{transform:translateX(1980px)}}
+.crawler{animation:cross 20s linear -7.5s infinite}
+@keyframes cross{0%{transform:translateX(-120px)}100%{transform:translateX(2880px)}}
+.segment{animation:undulate 3s ease-in-out infinite}
+@keyframes undulate{0%,100%{transform:translateY(-19px)}50%{transform:translateY(19px)}}
+.trail{animation:flicker .7s ease-in-out infinite alternate}
+@keyframes flicker{to{transform:translate(-26px,-8px);opacity:.45}}
+.eyes{animation:light 4.8s ease-in-out infinite alternate}
+@keyframes light{from{opacity:.22}to{opacity:1}}
+}
+</style>
+<defs><radialGradient id="cyan"><stop stop-color="#afffff"/><stop offset=".2" stop-color="#00e5ff"/><stop offset="1" stop-color="#0099ff" stop-opacity="0"/></radialGradient></defs>
+<rect width="2022" height="1190" fill="#000"/>
+<g transform="translate(0 50)">
+<image xlink:href="data:image/png;base64,${art}" width="2022" height="778"/>
+<defs>
+<clipPath id="sky">
+<path d="M0 0H895C752 41 665 170 683 355L690 496Q678 531 545 555L0 585Z M1120 0H2022V585L1490 554Q1349 543 1320 491L1332 329C1332 143 1240 45 1120 0Z"/>
+</clipPath>
+</defs>
+<g clip-path="url(#sky)" fill="#c4b498">${dust}</g>
+<g transform="translate(1004 316) scale(1.06 .96)">
+<circle r="148" fill="black"/>
+<g fill="#ae9c83">${folds}</g>
+<g class="jaw"><circle r="152" fill="black"/>${barbs}${teeth}</g>
+</g>
+<g class="eyes" fill="url(#cyan)"><ellipse cx="1008" cy="613" rx="8" ry="5"/><ellipse cx="1015" cy="613" rx="8" ry="5"/></g>
+</g>
+<defs><linearGradient id="glint"><stop stop-color="#fce2ac" stop-opacity="0"/><stop offset=".45" stop-color="#fff2ce" stop-opacity=".92"/><stop offset=".52" stop-color="white"/><stop offset=".6" stop-color="#fff5d9" stop-opacity=".95"/><stop offset="1" stop-color="#f9dc9c" stop-opacity="0"/></linearGradient></defs>
+<g id="logo"><g transform="translate(493 865)" stroke="#b5a58e" stroke-width="8" fill="none">
+<path d="M0 92V46a46 46 0 0 1 92 0V92M240 46a46 46 0 1 0 92 0a46 46 0 1 0 -92 0M270 71l32 -50M481 92V0h63a26 26 0 0 1 0 52h-46M763 0V92M944 92V46a46 46 0 0 1 92 0V92"/>
+</g>
+<g fill="#b5a58e"><path id="line" d="M274 916L527 914Q539 904 551 914L657 916 551 918Q539 928 527 918Z"/><use xlink:href="#line" transform="translate(2022 0) scale(-1 1)"/></g>
+</g>
+<defs><mask id="letters" mask-type="alpha"><use xlink:href="#logo"/></mask></defs>
+<g mask="url(#letters)"><g class="flash"><path transform="translate(0 845) skewX(-21)" fill="url(#glint)" d="M0 0H380V130H0Z"/></g></g>
+<g transform="translate(0 1118)"><g class="crawler"><g class="trail" fill="#bfae92">${wake}</g>${body}</g></g>
+<text x="1011" y="1043" fill="#b5a58e" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" letter-spacing="5">${stats.commits} COMMITS　 ·　 ${stats.repos} REPOS　 ·　 ${stats.stars} STARS　 ·　 ${stats.languages} LANGUAGES</text>
+</svg>\n`;
+}
 const stats = await fetchStats();
-console.log(stats);
-await mkdir(join(ROOT, 'assets'), { recursive: true });
-await writeFile(join(ROOT, 'assets', 'hero.svg'), card(stats));
+await mkdir(join(ROOT, 'assets'), { recursive:true });
+await writeFile(join(ROOT, 'assets','hero.svg'), card(stats));
