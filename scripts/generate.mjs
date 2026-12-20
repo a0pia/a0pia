@@ -83,7 +83,7 @@ function card(stats) {
     const bend=q((rnd()-.5)*14);
     const width=q(outer?1.2+rnd()*2:2.1+rnd()*1.7);
     const delay=(1+.34*Math.cos(3*a)+.17*Math.sin(5*a)+rnd()*.09).toFixed(2);
-    return `<g transform="rotate(${q(a*180/Math.PI)}) translate(${root} 0)"><path class="${outer?'barb':'tooth'}" style="animation-delay:-${delay}s" fill="${rnd()<.25?'#998975':'#b9a88f'}" d="M0 -${width} Q-28 -1 -${len} ${bend} Q-42 2 0 ${width}Z"/></g>`;
+    return `<g transform="rotate(${q(a*180/Math.PI)}) translate(${root} 0)"><path class="${outer?'barb':'tooth'}" style="animation-delay:-${delay}s" fill="${rnd()<.25?'#5778a3':'#94b8e4'}" d="M0 -${width} Q-28 -1 -${len} ${bend} Q-42 2 0 ${width}Z"/></g>`;
   });
   const teeth=row(232,false), barbs=row(170,true);
   // Short engraved folds flex in the black space around the teeth.
@@ -97,13 +97,13 @@ function card(stats) {
     const i=62-k, x=-i*10;
     const radius=q(8+24*(1-(i/63)**2.6)+2*Math.sin(i*.31));
     return `<g transform="translate(${x} 0)"><g class="segment" style="animation-delay:${(-4.5+i/15).toFixed(3)}s"><g transform="scale(1 ${radius/32})">
-    <path fill="#060504" stroke="#b5a58e" stroke-width="2.8" d="M9 -29Q-24 -40 -21 1T9 30Q-2 0 9 -29Z"/>
-    <path fill="#b5a58e" d="M6 -28Q-15 -35 -18 -10Q-10 -23 5 -19L-11 -16 6 -13ZM-17 9Q-12 31 6 29L4 24 -6 19 4 20Z"/>
-    <path stroke="#ae9c82" fill="none" d="M-11 -15Q-20 1 -10 16M-6 -8L-9 6"/>
-    </g>${i===0?`<path fill="#0a0805" stroke="#c3b39b" stroke-width="3" d="M-8 -28Q19 -42 37 -34C61 -19 61 21 37 34Q15 38 -8 28Q-23 2 -8 -28Z"/>
-    <path fill="#b5a58e" d="M-7 -25Q6 -35 31 -32L21 -21 0 -18 15 -23ZM-7 24Q9 34 31 32L20 25 6 20 14 26Z"/>
-    <ellipse cx="34" rx="19" ry="34" stroke="#d0bea0" stroke-width="4" fill="#000"/>
-    <g transform="translate(34 0) scale(.53 1)" fill="#d6c4a3">${repeat(38,j=>`<path transform="rotate(${q(j*360/38)})" d="M-2 -31L0 -${q(9+10*rnd())} 3 -31Z"/>`)}</g>`:''}</g></g>`;
+    <path fill="#0b111c" stroke="#96b8e4" stroke-width="2.8" d="M9 -29Q-24 -40 -21 1T9 30Q-2 0 9 -29Z"/>
+    <path fill="#96b8e4" d="M6 -28Q-15 -35 -18 -10Q-10 -23 5 -19L-11 -16 6 -13ZM-17 9Q-12 31 6 29L4 24 -6 19 4 20Z"/>
+    <path stroke="#52729a" fill="none" d="M-11 -15Q-20 1 -10 16M-6 -8L-9 6"/>
+    </g>${i===0?`<path fill="#101b2b" stroke="#b0c7e9" stroke-width="3" d="M-8 -28Q19 -42 37 -34C61 -19 61 21 37 34Q15 38 -8 28Q-23 2 -8 -28Z"/>
+    <path fill="#96b8e4" d="M-7 -25Q6 -35 31 -32L21 -21 0 -18 15 -23ZM-7 24Q9 34 31 32L20 25 6 20 14 26Z"/>
+    <ellipse cx="34" rx="19" ry="34" stroke="#b8d2fa" stroke-width="4" fill="#070b12"/>
+    <g transform="translate(34 0) scale(.53 1)" fill="#c7dcfb">${repeat(38,j=>`<path transform="rotate(${q(j*360/38)})" d="M-2 -31L0 -${q(9+10*rnd())} 3 -31Z"/>`)}</g>`:''}</g></g>`;
   });
   const wake=repeat(85,i=>`<circle cx="-${q(rnd()*755)}" cy="${q(11+40*rnd())}" r="${q(.6+2*rnd())}" opacity="${q(.2+.55*rnd())}"/>`);
 
@@ -148,33 +148,37 @@ function card(stats) {
 @keyframes light{from{opacity:.22}to{opacity:1}}
 }
 </style>
-<defs><radialGradient id="cyan"><stop stop-color="#afffff"/><stop offset=".2" stop-color="#00e5ff"/><stop offset="1" stop-color="#0099ff" stop-opacity="0"/></radialGradient></defs>
-<rect width="2022" height="1190" fill="#000"/>
+<defs>
+<filter id="moonlight" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">
+  <feColorMatrix type="matrix" values="0.22 0.52 0.05 0 0.02745  0.28 0.67 0.06 0 0.04314  0.34 0.84 0.09 0 0.07059  0 0 0 1 0"/>
+</filter>
+<radialGradient id="cyan"><stop stop-color="#e7f4ff"/><stop offset=".2" stop-color="#519dff"/><stop offset="1" stop-color="#2874ee" stop-opacity="0"/></radialGradient></defs>
+<rect width="2022" height="1190" fill="#070b12"/>
 <g transform="translate(0 50)">
-<image xlink:href="data:image/png;base64,${art}" width="2022" height="778"/>
+<image filter="url(#moonlight)" xlink:href="data:image/png;base64,${art}" width="2022" height="778"/>
 <defs>
 <clipPath id="sky">
 <path d="M0 0H895C752 41 665 170 683 355L690 496Q678 531 545 555L0 585Z M1120 0H2022V585L1490 554Q1349 543 1320 491L1332 329C1332 143 1240 45 1120 0Z"/>
 </clipPath>
 </defs>
-<g clip-path="url(#sky)" fill="#c4b498">${dust}</g>
+<g clip-path="url(#sky)" fill="#a0c1eb">${dust}</g>
 <g transform="translate(1004 316) scale(1.06 .96)">
-<circle r="148" fill="black"/>
-<g fill="#ae9c83">${folds}</g>
-<g class="jaw"><circle r="152" fill="black"/>${barbs}${teeth}</g>
+<circle r="148" fill="#070b12"/>
+<g fill="#7297c5">${folds}</g>
+<g class="jaw"><circle r="152" fill="#070b12"/>${barbs}${teeth}</g>
 </g>
-<g class="eyes" fill="url(#cyan)"><ellipse cx="1008" cy="613" rx="8" ry="5"/><ellipse cx="1015" cy="613" rx="8" ry="5"/></g>
+<g class="eyes" fill="url(#cyan)"><ellipse cx="1008" cy="613" rx="10" ry="6"/><ellipse cx="1015" cy="613" rx="10" ry="6"/></g>
 </g>
-<defs><linearGradient id="glint"><stop stop-color="#fce2ac" stop-opacity="0"/><stop offset=".45" stop-color="#fff2ce" stop-opacity=".92"/><stop offset=".52" stop-color="white"/><stop offset=".6" stop-color="#fff5d9" stop-opacity=".95"/><stop offset="1" stop-color="#f9dc9c" stop-opacity="0"/></linearGradient></defs>
-<g id="logo"><g transform="translate(493 865)" stroke="#b5a58e" stroke-width="8" fill="none">
+<defs><linearGradient id="glint"><stop stop-color="#82baff" stop-opacity="0"/><stop offset=".45" stop-color="#c0dcff" stop-opacity=".92"/><stop offset=".52" stop-color="white"/><stop offset=".6" stop-color="#d4e9ff" stop-opacity=".95"/><stop offset="1" stop-color="#80b6ff" stop-opacity="0"/></linearGradient></defs>
+<g id="logo"><g transform="translate(493 865)" stroke="#96b8e4" stroke-width="8" fill="none">
 <path d="M0 92V46a46 46 0 0 1 92 0V92M240 46a46 46 0 1 0 92 0a46 46 0 1 0 -92 0M270 71l32 -50M481 92V0h63a26 26 0 0 1 0 52h-46M763 0V92M944 92V46a46 46 0 0 1 92 0V92"/>
 </g>
-<g fill="#b5a58e"><path id="line" d="M274 916L527 914Q539 904 551 914L657 916 551 918Q539 928 527 918Z"/><use xlink:href="#line" transform="translate(2022 0) scale(-1 1)"/></g>
+<g fill="#96b8e4"><path id="line" d="M274 916L527 914Q539 904 551 914L657 916 551 918Q539 928 527 918Z"/><use xlink:href="#line" transform="translate(2022 0) scale(-1 1)"/></g>
 </g>
 <defs><mask id="letters" mask-type="alpha"><use xlink:href="#logo"/></mask></defs>
 <g mask="url(#letters)"><g class="flash"><path transform="translate(0 845) skewX(-21)" fill="url(#glint)" d="M0 0H380V130H0Z"/></g></g>
-<g transform="translate(0 1118)"><g class="crawler"><g class="trail" fill="#bfae92">${wake}</g>${body}</g></g>
-<text x="1011" y="1043" fill="#b5a58e" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" letter-spacing="5">${stats.commits} COMMITS　 ·　 ${stats.repos} REPOS　 ·　 ${stats.stars} STARS　 ·　 ${stats.languages} LANGUAGES</text>
+<g transform="translate(0 1118)"><g class="crawler"><g class="trail" fill="#84a5d0">${wake}</g>${body}</g></g>
+<text x="1011" y="1043" fill="#96b8e4" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" letter-spacing="5">${stats.commits} COMMITS　 ·　 ${stats.repos} REPOS　 ·　 ${stats.stars} STARS　 ·　 ${stats.languages} LANGUAGES</text>
 </svg>\n`;
 }
 const stats = await fetchStats();
