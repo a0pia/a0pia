@@ -2,7 +2,7 @@
 <title>Glint — Select text and tap ⌘ to translate it word by word in the Mac menu bar.</title><style>@media(prefers-reduced-motion:no-preference){.stars circle:nth-child(odd){animation:twinkle 2s ease-in-out -0.4s infinite}.stars circle:nth-child(even){animation:twinkle 4s ease-in-out -1.6s infinite}
  @keyframes twinkle{0%,100%{opacity:.25}50%{opacity:1;r:1.4px}}
  .waves path{animation:roll 4s ease-in-out -0.6s infinite}.waves path:nth-child(3n){animation-delay:-0.95s}.waves path:nth-child(3n+1){animation-delay:-1.2999999999999998s}
- @keyframes roll{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px);stroke:#79a4d7}}.spark{transform-origin:24px 22px;animation:spark 2s ease-in-out infinite}@keyframes spark{0%,100%{transform:scale(.65)}50%{transform:scale(1.15) rotate(90deg);fill:#a4d2ff;stroke:white}}}</style>
+ @keyframes roll{0%,100%{transform:translateY(1px)}50%{transform:translateY(-3px);stroke:#79a4d7}}.spark{transform-origin:24px 22px;animation:spark 2s ease-in-out infinite}@keyframes spark{0%,100%{transform:scale(.65)}50%{transform:scale(1.15) rotate(90deg);fill:#f5ffaf;stroke:white}}}</style>
 <rect x=".5" y=".5" width="349" height="149" rx="13" fill="#0b121e" stroke="#263c56"/>
 <g font-family="Arial, Helvetica, sans-serif" fill="#e2eeff">
 <defs><clipPath id="frame"><rect x="1" y="1" width="348" height="148" rx="12"/></clipPath></defs>
@@ -11,7 +11,7 @@
 <g transform="translate(254 39) rotate(35)"><circle r="14" fill="#91b4de"/><circle cx="-5" cy="-2" r="13" fill="#0b121e"/></g>
 <g transform="translate(350 0) scale(-1 1)" fill="none" stroke-width=".75" class="waves"><path stroke="#6690c0" d="M8 142 Q95 100 175 127 T360 111"/><path stroke="#365578" d="M8 144 Q95 105 175 128.8 T360 113"/><path stroke="#365578" d="M8 146 Q95 110 175 130.6 T360 115"/><path stroke="#365578" d="M8 148 Q95 115 175 132.4 T360 117"/><path stroke="#365578" d="M8 150 Q95 120 175 134.2 T360 119"/><path stroke="#6690c0" d="M8 152 Q95 125 175 136 T360 121"/><path stroke="#365578" d="M8 154 Q95 130 175 137.8 T360 123"/><path stroke="#365578" d="M8 156 Q95 135 175 139.6 T360 125"/><path stroke="#365578" d="M8 158 Q95 140 175 141.4 T360 127"/><path stroke="#365578" d="M8 160 Q95 145 175 143.2 T360 129"/><path stroke="#6690c0" d="M8 162 Q95 150 175 145 T360 131"/><path stroke="#365578" d="M8 164 Q95 155 175 146.8 T360 133"/><path stroke="#365578" d="M8 166 Q95 160 175 148.6 T360 135"/><path stroke="#365578" d="M8 168 Q95 165 175 150.4 T360 137"/><path stroke="#365578" d="M8 170 Q95 170 175 152.2 T360 139"/></g></g>
 <g fill="none" stroke="#9dc6fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-<g transform="translate(20 19)"><path d="M2 4h20v15H11l-6 5v-5H2zM7 9h10M7 14h6"/><path class="spark" d="M24 13q0 9 8 9-8 0-8 9 0-9-8-9 8 0 8-9Z"/></g><path d="M317 32l11-11m-10 0h10v10"/></g>
+<g transform="translate(20 19)" stroke="#cbf568"><defs><radialGradient id="halo1"><stop stop-color="#cbf568" stop-opacity=".21"/><stop offset="1" stop-color="#cbf568" stop-opacity="0"/></radialGradient></defs><circle cx="16" cy="16" r="32" stroke="none" fill="url(#halo1)"/><path d="M2 4h20v15H11l-6 5v-5H2zM7 9h10M7 14h6"/><path class="spark" stroke="#f5ffaf" d="M24 13q0 9 8 9-8 0-8 9 0-9-8-9 8 0 8-9Z"/></g><path d="M317 32l11-11m-10 0h10v10"/></g>
 <text x="65" y="43" font-weight="bold" font-size="22">Glint</text>
 <text x="21" y="79" font-size="15.5" fill="#bfcee2">Select text and tap ⌘ to translate it<tspan x="21" dy="21">word by word in the Mac menu bar.</tspan></text>
 </g>
