@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="350" height="150" viewBox="0 0 350 150">
+<title>MacHealth — Review caches and logs before moving them to the Trash.</title>
+<rect x=".5" y=".5" width="349" height="149" rx="13" fill="#0b121e" stroke="#263c56"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#e2eeff">
+<defs><clipPath id="frame"><rect x="1" y="1" width="348" height="148" rx="12"/></clipPath></defs>
+<g clip-path="url(#frame)">
+<g opacity=".7"><circle cx="320" cy="31" r=".9"/><circle cx="255" cy="34" r=".9"/><circle cx="305" cy="48" r=".5"/><circle cx="230" cy="56" r=".5"/><circle cx="302" cy="56" r=".5"/><circle cx="310" cy="33" r=".9"/><circle cx="248" cy="18" r=".5"/><circle cx="257" cy="37" r=".9"/><circle cx="293" cy="31" r=".5"/><circle cx="245" cy="36" r=".9"/><circle cx="260" cy="17" r=".5"/><circle cx="309" cy="44" r=".5"/><circle cx="217" cy="45" r=".9"/><circle cx="281" cy="56" r=".5"/><circle cx="215" cy="31" r=".5"/><circle cx="226" cy="52" r=".5"/><circle cx="282" cy="56" r=".5"/><circle cx="304" cy="45" r=".5"/><circle cx="286" cy="58" r=".5"/><circle cx="232" cy="57" r=".5"/><circle cx="219" cy="46" r=".5"/><circle cx="216" cy="40" r=".5"/><circle cx="264" cy="20" r=".5"/><circle cx="253" cy="18" r=".5"/></g>
+<g transform="translate(290 39) rotate(-70)"><circle r="14" fill="#91b4de"/><circle cx="-5" cy="-2" r="13" fill="#0b121e"/></g>
+<g transform="translate(0 0)" fill="none" stroke-width=".75"><path stroke="#6690c0" d="M8 142 Q95 108 175 127 T360 117"/><path stroke="#365578" d="M8 144 Q95 113 175 128.8 T360 119"/><path stroke="#365578" d="M8 146 Q95 118 175 130.6 T360 121"/><path stroke="#365578" d="M8 148 Q95 123 175 132.4 T360 123"/><path stroke="#365578" d="M8 150 Q95 128 175 134.2 T360 125"/><path stroke="#6690c0" d="M8 152 Q95 133 175 136 T360 127"/><path stroke="#365578" d="M8 154 Q95 138 175 137.8 T360 129"/><path stroke="#365578" d="M8 156 Q95 143 175 139.6 T360 131"/><path stroke="#365578" d="M8 158 Q95 148 175 141.4 T360 133"/><path stroke="#365578" d="M8 160 Q95 153 175 143.2 T360 135"/><path stroke="#6690c0" d="M8 162 Q95 158 175 145 T360 137"/><path stroke="#365578" d="M8 164 Q95 163 175 146.8 T360 139"/><path stroke="#365578" d="M8 166 Q95 168 175 148.6 T360 141"/><path stroke="#365578" d="M8 168 Q95 173 175 150.4 T360 143"/><path stroke="#365578" d="M8 170 Q95 178 175 152.2 T360 145"/></g></g>
+<g fill="none" stroke="#9dc6fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(20 19)"><path d="M16 29C-14 8 9 -3 16 9 24 -3 45 8 16 29Z"/><path d="M2 16h8l3-5 4 10 3-5h10"/></g><path d="M317 32l11-11m-10 0h10v10"/></g>
+<text x="65" y="43" font-weight="bold" font-size="22">MacHealth</text>
+<text x="21" y="79" font-size="15.5" fill="#bfcee2">Review caches and logs before<tspan x="21" dy="21">moving them to the Trash.</tspan></text>
+</g>
+</svg>

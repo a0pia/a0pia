@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="350" height="150" viewBox="0 0 350 150">
+<title>Glint — Select text and tap ⌘ to translate it word by word in the Mac menu bar.</title>
+<rect x=".5" y=".5" width="349" height="149" rx="13" fill="#0b121e" stroke="#263c56"/>
+<g font-family="Arial, Helvetica, sans-serif" fill="#e2eeff">
+<defs><clipPath id="frame"><rect x="1" y="1" width="348" height="148" rx="12"/></clipPath></defs>
+<g clip-path="url(#frame)">
+<g opacity=".7"><circle cx="290" cy="33" r=".5"/><circle cx="306" cy="42" r=".5"/><circle cx="278" cy="40" r=".9"/><circle cx="301" cy="11" r=".5"/><circle cx="232" cy="49" r=".5"/><circle cx="250" cy="61" r=".5"/><circle cx="256" cy="52" r=".5"/><circle cx="215" cy="36" r=".5"/><circle cx="265" cy="9" r=".5"/><circle cx="268" cy="18" r=".9"/><circle cx="298" cy="10" r=".9"/><circle cx="260" cy="51" r=".5"/><circle cx="231" cy="60" r=".5"/><circle cx="268" cy="24" r=".5"/><circle cx="301" cy="9" r=".9"/><circle cx="240" cy="22" r=".5"/><circle cx="275" cy="42" r=".5"/><circle cx="267" cy="15" r=".5"/><circle cx="285" cy="30" r=".5"/><circle cx="321" cy="24" r=".9"/><circle cx="320" cy="11" r=".5"/><circle cx="247" cy="61" r=".9"/><circle cx="272" cy="10" r=".5"/><circle cx="299" cy="25" r=".9"/></g>
+<g transform="translate(254 39) rotate(35)"><circle r="14" fill="#91b4de"/><circle cx="-5" cy="-2" r="13" fill="#0b121e"/></g>
+<g transform="translate(350 0) scale(-1 1)" fill="none" stroke-width=".75"><path stroke="#6690c0" d="M8 142 Q95 100 175 127 T360 111"/><path stroke="#365578" d="M8 144 Q95 105 175 128.8 T360 113"/><path stroke="#365578" d="M8 146 Q95 110 175 130.6 T360 115"/><path stroke="#365578" d="M8 148 Q95 115 175 132.4 T360 117"/><path stroke="#365578" d="M8 150 Q95 120 175 134.2 T360 119"/><path stroke="#6690c0" d="M8 152 Q95 125 175 136 T360 121"/><path stroke="#365578" d="M8 154 Q95 130 175 137.8 T360 123"/><path stroke="#365578" d="M8 156 Q95 135 175 139.6 T360 125"/><path stroke="#365578" d="M8 158 Q95 140 175 141.4 T360 127"/><path stroke="#365578" d="M8 160 Q95 145 175 143.2 T360 129"/><path stroke="#6690c0" d="M8 162 Q95 150 175 145 T360 131"/><path stroke="#365578" d="M8 164 Q95 155 175 146.8 T360 133"/><path stroke="#365578" d="M8 166 Q95 160 175 148.6 T360 135"/><path stroke="#365578" d="M8 168 Q95 165 175 150.4 T360 137"/><path stroke="#365578" d="M8 170 Q95 170 175 152.2 T360 139"/></g></g>
+<g fill="none" stroke="#9dc6fa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+<g transform="translate(20 19)"><path d="M2 4h20v15H11l-6 5v-5H2zM7 9h10M7 14h6M24 13q0 9 8 9-8 0-8 9 0-9-8-9 8 0 8-9Z"/></g><path d="M317 32l11-11m-10 0h10v10"/></g>
+<text x="65" y="43" font-weight="bold" font-size="22">Glint</text>
+<text x="21" y="79" font-size="15.5" fill="#bfcee2">Select text and tap ⌘ to translate it<tspan x="21" dy="21">word by word in the Mac menu bar.</tspan></text>
+</g>
+</svg>

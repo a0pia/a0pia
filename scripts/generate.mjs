@@ -108,7 +108,7 @@ function card(stats) {
   const wake=repeat(85,i=>`<circle cx="-${q(rnd()*755)}" cy="${q(11+40*rnd())}" r="${q(.6+2*rnd())}" opacity="${q(.2+.55*rnd())}"/>`);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 2022 1190" width="2022" height="1190">
-<title>a0pia · ${stats.commits} commits · ${stats.repos} repos · ${stats.stars} stars · ${stats.languages} languages</title>
+<title>a0pia · ${stats.commits} commits · ${stats.repos} repos · ${stats.stars} stars · ${stats.languages} primary languages</title>
 <style>
 .crawler{transform:translateX(-120px)}
 .flash{opacity:0}
@@ -178,7 +178,7 @@ function card(stats) {
 <defs><mask id="letters" mask-type="alpha"><use xlink:href="#logo"/></mask></defs>
 <g mask="url(#letters)"><g class="flash"><path transform="translate(0 845) skewX(-21)" fill="url(#glint)" d="M0 0H380V130H0Z"/></g></g>
 <g transform="translate(0 1118)"><g class="crawler"><g class="trail" fill="#84a5d0">${wake}</g>${body}</g></g>
-<text x="1011" y="1043" fill="#96b8e4" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" letter-spacing="5">${stats.commits} COMMITS　 ·　 ${stats.repos} REPOS　 ·　 ${stats.stars} STARS　 ·　 ${stats.languages} LANGUAGES</text>
+<text x="1011" y="1043" fill="#96b8e4" text-anchor="middle" font-family="Arial,sans-serif" font-size="27" letter-spacing="5">${stats.commits} COMMITS　 ·　 ${stats.repos} REPOS　 ·　 ${stats.stars} STARS　 ·　 ${stats.languages} PRIMARY LANGUAGES</text>
 </svg>\n`;
 }
 const stats = await fetchStats();
