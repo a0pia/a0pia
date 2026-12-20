@@ -5,16 +5,17 @@
 ## Featured apps
 
 <p align="center">
-  <a href="https://github.com/a0pia/BarTouch"><img src="assets/BarTouch.svg" width="350" alt="BarTouch — Control music, timers and files from your MacBook notch."></a> &nbsp; <a href="https://github.com/a0pia/glint"><img src="assets/glint.svg" width="350" alt="Glint — Select text and tap ⌘ to translate it word by word in the Mac menu bar."></a>
-</p>
-<p align="center">
-  <a href="https://github.com/a0pia/MacHealth"><img src="assets/MacHealth.svg" width="350" alt="MacHealth — Review caches and logs before moving them to the Trash."></a> &nbsp; <a href="https://github.com/a0pia/ytedit"><img src="assets/ytedit.svg" width="350" alt="Hype Studio — Turn tech news into short videos with Turkish narration and captions."></a>
+  <a href="https://github.com/a0pia/BarTouch"><img src="assets/BarTouch.svg" alt="BarTouch — Control music, timers and files from your MacBook notch."></a>
+  <a href="https://github.com/a0pia/glint"><img src="assets/glint.svg" alt="Glint — Select text and tap ⌘ to translate it word by word in the Mac menu bar."></a>
+  <a href="https://github.com/a0pia/MacHealth"><img src="assets/MacHealth.svg" alt="MacHealth — Review caches and logs before moving them to the Trash."></a>
+  <a href="https://github.com/a0pia/ytedit"><img src="assets/ytedit.svg" alt="Hype Studio — Turn tech news into short videos with Turkish narration and captions."></a>
 </p>
 
 ## Languages I use
 
 <p align="center">
-  <img src="assets/languages-0.svg" width="350" alt="Swift, Python, TypeScript, JavaScript"> &nbsp; <img src="assets/languages-1.svg" width="350" alt="C#, HTML5, CSS, Shell">
+  <img src="assets/languages-0.svg" alt="Swift, Python, TypeScript, JavaScript">
+  <img src="assets/languages-1.svg" alt="C#, HTML5, CSS, Shell">
 </p>
 
 <!-- Swift, Python, TypeScript, JavaScript, HTML5 and CSS icons from https://simpleicons.org/ (CC0). -->
